@@ -22,3 +22,5 @@ Browsers cannot set certain headers such as Cookie directly, so replay requests 
 If any entry fails, the app reports it and will not offer an incomplete ZIP; retry after correcting the source. Duplicate filenames are renamed in the archive. Inspect archives before sharing them.
 
 Click any column heading in the captured-files table to sort ascending or descending. Completed downloads whose actual contents are empty are flagged in the main table and listed separately at the bottom, regardless of search or status filters. Empty files are still included in the ZIP; a recorded size of zero alone does not flag a file before it has been downloaded.
+
+The **HAR content** column shows the actual decoded response body bytes stored in the HAR for each entry (not the HAR's reported response size). `—` means no readable embedded body is available. If a completed download is empty and the HAR contains a non-empty body for that entry, choose **Use HAR contents** in the empty-files table. Harbor replaces that file's contents and rebuilds the ZIP when all files are complete. An empty or absent embedded body cannot replace an empty download.

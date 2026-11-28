@@ -21,3 +21,19 @@ export function mergeHeaders(original: Header[], overrides: Header[]): Header[] 
   const names = new Set(overrides.map(h => h.name.toLowerCase()));
   return [...original.filter(h => !names.has(h.name.toLowerCase())), ...overrides];
 }
+
+/** Decode the actual embedded response, not HAR's reported (possibly unrecorded) content.size. */
+export function embeddedBody(text: unknown, encoding: unknown, mimeType: string): Blob | undefined {
+  if (typeof text !== 'string') return undefined;
+  if (encoding !== undefined && encoding !== 'base64') throw new Error('Unsupported HAR content encoding');
+  if (encoding === 'base64') {
+    const binary = atob(text.replace(/\s/g, ''));
+    const bytes = new Uint8Array(binary.length);
+    for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+    return new Blob([bytes], {type: mimeType});
+  }
+  return new Blob([text], {type: mimeType});
+}
+export function embeddedSize(text: unknown, encoding: unknown): number {
+  try { return embeddedBody(text, encoding, '')?.size ?? -1; } catch { return -1; }
+}
