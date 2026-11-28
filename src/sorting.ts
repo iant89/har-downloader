@@ -1,13 +1,13 @@
-export type SortKey = 'name' | 'type' | 'size' | 'progress' | 'status';
+export type SortKey = 'name' | 'type' | 'size' | 'harSize' | 'progress' | 'status';
 export type SortDirection = 'ascending' | 'descending';
-export type SortableFile = { id: number; name: string; size: number; progress: number; status: string };
+export type SortableFile = { id: number; name: string; size: number; harSize: number; progress: number; status: string };
 
 export function sortFiles<T extends SortableFile>(files: T[], key: SortKey, direction: SortDirection, typeLabel: (file: T) => string): T[] {
   const sign = direction === 'ascending' ? 1 : -1;
   return [...files].sort((a, b) => {
-    if (key === 'size') {
-      const aUnknown = !Number.isFinite(a.size) || a.size < 0;
-      const bUnknown = !Number.isFinite(b.size) || b.size < 0;
+    if (key === 'size' || key === 'harSize') {
+      const aUnknown = !Number.isFinite(a[key]) || a[key] < 0;
+      const bUnknown = !Number.isFinite(b[key]) || b[key] < 0;
       if (aUnknown !== bUnknown) return aUnknown ? 1 : -1;
       if (aUnknown) return a.id - b.id;
     }
